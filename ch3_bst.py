@@ -190,19 +190,6 @@ class BinarySearchTree:
             return 0
 
         return 1 + max(self._height(node.left), self._height(node.right))
-
-    # helper func for delete
-    def _find_next_greater(self, node: TreeNode | None, target: int) -> TreeNode | None:
-        if node is None:
-            return None
-
-        if node.val > target:
-            leftExploration = self._find_next_greater(node.left, target)
-            if leftExploration is None:
-                return node
-            return leftExploration
-        else:
-            return self._find_next_greater(node.right, target)
     
     def delete(self, value: int) -> None:
         self.root = self._delete(self.root, value)
@@ -228,8 +215,10 @@ class BinarySearchTree:
             else:
                 # We need to find the maximum val from left subtree OR the minimum val from the right subtree
                 # In this impl, we choose the minimum val from the right subtree
-                successorNode = self._find_next_greater(node.right, node.val)   # successorNode should NEVER be null as we are only finding the next greater elem if there is a right child
-                assert successorNode is not None
+                successorNode = node.right
+                while successorNode.left:
+                    successorNode = successorNode.left
+                
                 node.val = successorNode.val
                 node.right = self._delete(node.right, successorNode.val)
         
