@@ -51,12 +51,13 @@ def dijkstra(adj: list[list[tuple[int, int]]], src: int) -> list[int]:
 """
 Bellman ford algorithm - single source shortest path
 
-- works on weighted graphs, edge weights can be negative, but negative cycles are not allowed
+- works on weighted graphs, edge weights can be negative, but negative cycles are not allowed <- negative cycles can be detected
 - works on directed/undirected graphs
 
 At most, there will be |V| - 1 edges in a path from a node to another (a path with no cycles), hence we only iterate |V| - 1 times
 
 - TC: O(VE), well V is really |V| - 1, but in Big O, it becomes V. E is because we look at all edges per iteration
+- SC: O(V)
 """
 def bellman_ford(v: int, edges: list[tuple[int, int, int]], start: int) -> list[int]:
     # First initialise a min distance array
@@ -84,3 +85,40 @@ def bellman_ford(v: int, edges: list[tuple[int, int, int]], start: int) -> list[
             raise ValueError("Graph contains negative cycles")
 
     return minDistances
+
+"""
+Floyd Warshall algorithm - all source shortest path
+
+
+- works on weighted graphs, edge weights can be negative, but negative cycles are not allowed <- negative cycles can be detected
+- works on directed/undirected graphs
+
+- TC: O(V^3)
+- SC: O(V^2)
+"""
+def floyd_warshall(nVertices: int, edges: list[tuple[int, int, int]]) -> list[list[float]]:
+    # initialise result matrix
+    minDistance = [[float('inf') for _ in range(nVertices)] for _ in range(nVertices)]
+
+    # initialise self edges to be 0, i.e. travelling from vertex 1 to vertex 1
+    for i in range(nVertices):
+        minDistance[i][i] = 0
+
+    # initialise edges part of given `edges` to be the edge weight
+    for v, u, weight in edges:
+        minDistance[v][u] = min(minDistance[v][u], weight)
+
+    # main algo with triple for loop
+    for intermediate in range(nVertices):
+        for start in range(nVertices):
+            for end in range(nVertices):
+                if minDistance[start][end] > minDistance[start][intermediate] + minDistance[intermediate][end]:
+                    minDistance[start][end] = minDistance[start][intermediate] + minDistance[intermediate][end]
+
+    # Detect i there are negatice cycles
+    for i in range(nVertices):
+        if minDistance[i][i] < 0:
+            raise ValueError("Graph contains negative cycles")
+
+    return minDistance
+
