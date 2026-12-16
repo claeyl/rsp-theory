@@ -1,4 +1,4 @@
-def partition(arr: list[int], l: int, r: int) -> None:
+def partition(arr: list[int], l: int, r: int) -> int:
     pivot = r - 1
 
     i = l
